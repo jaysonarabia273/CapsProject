@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Cases - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-folder-open"></i> Student Cases</h2>
+                    <p class="text-muted">Manage all student cases</p>
+                </div>
+                <a href="{% url 'cases:create_case' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create New Case
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Options -->
+    <div class="row mb-3">
+        <div class="col-md-12">
+            <form method="get" class="d-flex gap-2">
+                <select name="case_type" class="form-select w-auto" onchange="this.form.submit()">
+                    <option value="">All Types</option>
+                    <option value="counseling" {% if case_type == 'counseling' %}selected{% endif %}>Counseling</option>
+                    <option value="offense" {% if case_type == 'offense' %}selected{% endif %}>Offense</option>
+                </select>
+                <select name="status" class="form-select w-auto" onchange="this.form.submit()">
+                    <option value="">All Status</option>
+                    <option value="open" {% if status == 'open' %}selected{% endif %}>Open</option>
+                    <option value="in_progress" {% if status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                    <option value="resolved" {% if status == 'resolved' %}selected{% endif %}>Resolved</option>
+                    <option value="closed" {% if status == 'closed' %}selected{% endif %}>Closed</option>
+                </select>
+                <select name="priority" class="form-select w-auto" onchange="this.form.submit()">
+                    <option value="">All Priority</option>
+                    <option value="low" {% if priority == 'low' %}selected{% endif %}>Low</option>
+                    <option value="medium" {% if priority == 'medium' %}selected{% endif %}>Medium</option>
+                    <option value="high" {% if priority == 'high' %}selected{% endif %}>High</option>
+                    <option value="urgent" {% if priority == 'urgent' %}selected{% endif %}>Urgent</option>
+                </select>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cases List -->
+    <div class="row">
+        <div class="col-12">
+            {% if cases %}
+                {% for case in cases %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="card-title">{{ case.title }}</h5>
+                                    <p class="text-muted mb-2">
+                                        <strong>Student:</strong> {{ case.student.user.get_full_name }} ({{ case.student.student_number }})
+                                    </p>
+                                    <p class="card-text">{{ case.description|truncatewords:30 }}</p>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <span class="badge {% if case.case_type == 'counseling' %}badge-info{% else %}badge-warning{% endif %}">
+                                            {{ case.get_case_type_display }}
+                                        </span>
+                                        <span class="badge {% if case.status == 'open' %}badge-danger{% elif case.status == 'in_progress' %}badge-info{% elif case.status == 'resolved' %}badge-success{% else %}badge-secondary{% endif %}">
+                                            {{ case.get_status_display }}
+                                        </span>
+                                        <span class="badge {% if case.priority == 'urgent' %}badge-danger{% elif case.priority == 'high' %}badge-warning{% else %}badge-secondary{% endif %}">
+                                            Priority: {{ case.get_priority_display }}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted d-block mt-2">Created: {{ case.created_at|date:"M d, Y" }}</small>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'cases:case_detail' case.id %}" class="btn btn-primary">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="{% url 'cases:update_case' case.id %}" class="btn btn-secondary">
+                                        <i class="fas fa-edit"></i> Update
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <!-- Pagination -->
+                {% if cases.has_other_pages %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if cases.has_previous %}
+                                <li class="page-item"><a class="page-link" href="?page={{ cases.previous_page_number }}">Previous</a></li>
+                            {% endif %}
+                            {% for num in cases.paginator.page_range %}
+                                <li class="page-item {% if cases.number == num %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endfor %}
+                            {% if cases.has_next %}
+                                <li class="page-item"><a class="page-link" href="?page={{ cases.next_page_number %}">Next</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No cases found.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

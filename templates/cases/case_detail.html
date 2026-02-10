@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Case Details - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h2><i class="fas fa-folder"></i> Case Details</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>{{ case.title }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Student:</strong></p>
+                            <p>{{ case.student.user.get_full_name }}</p>
+                            <p class="text-muted">{{ case.student.student_number }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Counselor:</strong></p>
+                            <p>{{ case.counselor.user.get_full_name }}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <p><strong>Case Type:</strong></p>
+                        <span class="badge {% if case.case_type == 'counseling' %}badge-info{% else %}badge-warning{% endif %}">
+                            {{ case.get_case_type_display }}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <p><strong>Status:</strong></p>
+                        <span class="badge {% if case.status == 'open' %}badge-danger{% elif case.status == 'in_progress' %}badge-info{% elif case.status == 'resolved' %}badge-success{% else %}badge-secondary{% endif %}">
+                            {{ case.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="mb-3">
+                        <p><strong>Priority:</strong></p>
+                        <span class="badge {% if case.priority == 'urgent' %}badge-danger{% elif case.priority == 'high' %}badge-warning{% else %}badge-secondary{% endif %}">
+                            {{ case.get_priority_display }}
+                        </span>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <p><strong>Description:</strong></p>
+                        <p>{{ case.description }}</p>
+                    </div>
+                    {% if case.counselor_notes %}
+                        <div class="mb-3">
+                            <p><strong>Counselor Notes:</strong></p>
+                            <div class="alert alert-info">{{ case.counselor_notes }}</div>
+                        </div>
+                    {% endif %}
+                    {% if case.resolution_notes %}
+                        <div class="mb-3">
+                            <p><strong>Resolution Notes:</strong></p>
+                            <div class="alert alert-success">{{ case.resolution_notes }}</div>
+                        </div>
+                    {% endif %}
+                    <p class="text-muted"><small>Created: {{ case.created_at|date:"F d, Y g:i A" }}</small></p>
+                    <p class="text-muted"><small>Last Updated: {{ case.updated_at|date:"F d, Y g:i A" }}</small></p>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'cases:case_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Cases
+                    </a>
+                    <a href="{% url 'cases:update_case' case.id %}" class="btn btn-primary">
+                        <i class="fas fa-edit"></i> Update Case
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

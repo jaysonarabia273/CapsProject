@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Evaluation - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="page-header">
+                <h2><i class="fas fa-file-medical"></i> Create Student Evaluation</h2>
+                <p class="text-muted">Disciplinary assessment and recommendations</p>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.student.id_for_label }}" class="form-label">Student *</label>
+                            {{ form.student }}
+                            {% if form.student.errors %}
+                                <div class="invalid-feedback d-block">{{ form.student.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.offense_type.id_for_label }}" class="form-label">Offense Type *</label>
+                                {{ form.offense_type }}
+                                {% if form.offense_type.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.offense_type.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.hearing_frequency.id_for_label }}" class="form-label">Hearing Frequency *</label>
+                                {{ form.hearing_frequency }}
+                                {% if form.hearing_frequency.errors %}
+                                    <div class="invalid-feedback d-block">{{ form.hearing_frequency.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.offense_description.id_for_label }}" class="form-label">Offense Description *</label>
+                            {{ form.offense_description }}
+                            {% if form.offense_description.errors %}
+                                <div class="invalid-feedback d-block">{{ form.offense_description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.detailed_assessment.id_for_label }}" class="form-label">Detailed Assessment *</label>
+                            {{ form.detailed_assessment }}
+                            {% if form.detailed_assessment.errors %}
+                                <div class="invalid-feedback d-block">{{ form.detailed_assessment.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.recommendations.id_for_label }}" class="form-label">Recommendations</label>
+                            {{ form.recommendations }}
+                            {% if form.recommendations.errors %}
+                                <div class="invalid-feedback d-block">{{ form.recommendations.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.sanctions.id_for_label }}" class="form-label">Sanctions</label>
+                            {{ form.sanctions }}
+                            {% if form.sanctions.errors %}
+                                <div class="invalid-feedback d-block">{{ form.sanctions.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.follow_up_required }}
+                            <label class="form-check-label" for="{{ form.follow_up_required.id_for_label }}">
+                                Follow-up required
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'cases:evaluation_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Create Evaluation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

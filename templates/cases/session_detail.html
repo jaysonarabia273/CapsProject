@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Session Details - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header">
+                <h2><i class="fas fa-file-alt"></i> Session Details</h2>
+                <p class="text-muted">View information about this counseling session</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Session Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Status:</strong></p>
+                            {% if session.status == 'pending' %}
+                                <span class="badge badge-warning">Pending</span>
+                            {% elif session.status == 'processing' %}
+                                <span class="badge badge-primary">Approved</span>
+                            {% elif session.status == 'in_progress' %}
+                                <span class="badge badge-info">In Progress</span>
+                            {% elif session.status == 'finished' %}
+                                <span class="badge badge-success">Finished</span>
+                            {% elif session.status == 'cancelled' %}
+                                <span class="badge badge-danger">Cancelled</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Date Requested:</strong></p>
+                            <p>{{ session.created_at|date:"F d, Y g:i A" }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Student:</strong></p>
+                            <p>{{ session.student.user.get_full_name }}</p>
+                            <p class="text-muted">{{ session.student.student_number }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Counselor:</strong></p>
+                            {% if session.counselor %}
+                                <p>{{ session.counselor.user.get_full_name }}</p>
+                                {% if session.counselor.employee_id %}
+                                    <p class="text-muted">ID: {{ session.counselor.employee_id }}</p>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-muted">Not assigned yet</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="mb-3">
+                        <p><strong>Reason for Session:</strong></p>
+                        <p>{{ session.get_reason_display }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <p><strong>Description:</strong></p>
+                        <p>{{ session.description }}</p>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Preferred Date & Time:</strong></p>
+                            <p>{{ session.preferred_date|date:"F d, Y" }} at {{ session.preferred_time|time:"g:i A" }}</p>
+                        </div>
+                        {% if session.scheduled_date %}
+                            <div class="col-md-6">
+                                <p><strong>Scheduled Date & Time:</strong></p>
+                                <p class="text-success">
+                                    <i class="fas fa-calendar-check"></i>
+                                    {{ session.scheduled_date|date:"F d, Y" }} 
+                                    {% if session.scheduled_time %}at {{ session.scheduled_time|time:"g:i A" }}{% endif %}
+                                </p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    {% if session.counselor_notes %}
+                        <hr>
+                        <div class="mb-3">
+                            <p><strong>Counselor Notes:</strong></p>
+                            <div class="alert alert-info">
+                                {{ session.counselor_notes }}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if session.session_notes %}
+                        <hr>
+                        <div class="mb-3">
+                            <p><strong>Session Summary:</strong></p>
+                            <div class="alert alert-success">
+                                {{ session.session_notes }}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{% if user.role_info.role == 'student' %}{% url 'cases:my_sessions' %}{% else %}{% url 'cases:manage_sessions' %}{% endif %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Sessions
+                    </a>
+                    {% if user.role_info.role == 'counselor' %}
+                        {% if session.status == 'pending' %}
+                            <a href="{% url 'cases:approve_session' session.id %}" class="btn btn-primary">
+                                <i class="fas fa-check"></i> Review Request
+                            </a>
+                        {% else %}
+                            <a href="{% url 'cases:update_session' session.id %}" class="btn btn-info">
+                                <i class="fas fa-edit"></i> Update Session
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Session Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <h6>Session Requested</h6>
+                                <p class="text-muted small">{{ session.created_at|date:"M d, Y g:i A" }}</p>
+                            </div>
+                        </div>
+                        {% if session.counselor %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <h6>Assigned to Counselor</h6>
+                                    <p class="text-muted small">{{ session.counselor.user.get_full_name }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if session.scheduled_date %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <h6>Session Scheduled</h6>
+                                    <p class="text-muted small">{{ session.scheduled_date|date:"M d, Y" }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                        {% if session.status == 'finished' %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker timeline-marker-success"></div>
+                                <div class="timeline-content">
+                                    <h6>Session Completed</h6>
+                                    <p class="text-muted small">{{ session.updated_at|date:"M d, Y g:i A" }}</p>
+                                </div>
+                            </div>
+                        {% elif session.status == 'cancelled' %}
+                            <div class="timeline-item">
+                                <div class="timeline-marker timeline-marker-danger"></div>
+                                <div class="timeline-content">
+                                    <h6>Session Cancelled</h6>
+                                    <p class="text-muted small">{{ session.updated_at|date:"M d, Y g:i A" }}</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

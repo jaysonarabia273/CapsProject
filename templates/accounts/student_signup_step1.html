@@ -1,0 +1,340 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration - Step 1 | CVSU Guidance Office</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #1b5e20;
+            --secondary-green: #2e7d32;
+            --light-green: #81c784;
+            --primary-blue: #0d47a1;
+            --accent-yellow: #ffc107;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--primary-blue) 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .signup-container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .signup-header {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .signup-header h2 {
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .signup-body {
+            padding: 2rem;
+        }
+
+        .step-indicator {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .step.active {
+            background: var(--primary-green);
+            color: white;
+        }
+
+        .step.completed {
+            background: #4caf50;
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 3px rgba(27, 94, 32, 0.1);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--primary-green);
+        }
+
+        .password-field {
+            position: relative;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(27, 94, 32, 0.3);
+            color: white;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+        }
+
+        .login-link a {
+            color: var(--primary-green);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            border: none;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+        }
+
+        .alert-danger {
+            background: #ffebee;
+            color: #c62828;
+            padding: 1rem;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            color: #1b5e20;
+            padding: 1rem;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            color: var(--primary-blue);
+            padding: 1rem;
+        }
+
+        .password-requirements {
+            background: #f5f5f5;
+            border-left: 4px solid var(--accent-yellow);
+            padding: 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .requirement {
+            margin-bottom: 0.5rem;
+            color: #666;
+        }
+
+        .requirement i {
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="signup-container">
+        <div class="signup-header">
+            <h2><i class="fas fa-user-graduate"></i> Student Registration</h2>
+            <p>Step 1 of 3: Account Creation</p>
+        </div>
+
+        <div class="signup-body">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active">1</div>
+                <div class="step">2</div>
+                <div class="step">3</div>
+            </div>
+
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Form -->
+            <form method="POST" novalidate>
+                {% csrf_token %}
+
+                <!-- CVSU Email -->
+                <div class="form-group">
+                    <label class="form-label" for="id_cvsu_email">
+                        <i class="fas fa-envelope"></i> CVSU Email Address
+                    </label>
+                    <input type="email" class="form-control {% if form.cvsu_email.errors %}is-invalid{% endif %}" 
+                           id="id_cvsu_email" name="cvsu_email" 
+                           placeholder="bc.firstname.lastname@cvsu.edu.ph" required>
+                    {% if form.cvsu_email.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.cvsu_email.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Student Number -->
+                <div class="form-group">
+                    <label class="form-label" for="id_student_number">
+                        <i class="fas fa-id-card"></i> Student Number
+                    </label>
+                    <input type="text" class="form-control {% if form.student_number.errors %}is-invalid{% endif %}" 
+                           id="id_student_number" name="student_number" 
+                           placeholder="Enter your student number" required>
+                    {% if form.student_number.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.student_number.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                    <label class="form-label" for="id_password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-field">
+                        <input type="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" 
+                               id="id_password" name="password" 
+                               placeholder="Create a strong password" required>
+                        <span class="password-toggle" onclick="togglePassword('id_password')">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.password.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="form-group">
+                    <label class="form-label" for="id_confirm_password">
+                        <i class="fas fa-lock"></i> Confirm Password
+                    </label>
+                    <div class="password-field">
+                        <input type="password" class="form-control {% if form.confirm_password.errors %}is-invalid{% endif %}" 
+                               id="id_confirm_password" name="confirm_password" 
+                               placeholder="Confirm your password" required>
+                        <span class="password-toggle" onclick="togglePassword('id_confirm_password')">
+                            <i class="fas fa-eye"></i>
+                        </span>
+                    </div>
+                    {% if form.confirm_password.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.confirm_password.errors.0 }}
+                        </div>
+                    {% endif %}
+                    {% if form.non_field_errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ form.non_field_errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Password Requirements -->
+                <div class="password-requirements">
+                    <div class="requirement">
+                        <i class="fas fa-check text-muted"></i> At least 8 characters
+                    </div>
+                    <div class="requirement">
+                        <i class="fas fa-check text-muted"></i> Mix of uppercase and lowercase
+                    </div>
+                    <div class="requirement">
+                        <i class="fas fa-check text-muted"></i> Include numbers and symbols
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary mt-4">
+                    Continue to Step 2 <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+            </form>
+
+            <!-- Login Link -->
+            <div class="login-link">
+                Already have an account? <a href="{% url 'accounts:student_login' %}">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = event.target.closest('.password-toggle').querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    </script>
+</body>
+</html>

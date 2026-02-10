@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Update Session - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="page-header">
+                <h2><i class="fas fa-edit"></i> Update Session</h2>
+                <p class="text-muted">Update session status and add notes</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Session Update</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">Status *</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="invalid-feedback d-block">{{ form.status.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.counselor_notes.id_for_label }}" class="form-label">Counselor Notes</label>
+                            {{ form.counselor_notes }}
+                            {% if form.counselor_notes.errors %}
+                                <div class="invalid-feedback d-block">{{ form.counselor_notes.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.session_notes.id_for_label }}" class="form-label">Session Summary</label>
+                            {{ form.session_notes }}
+                            {% if form.session_notes.errors %}
+                                <div class="invalid-feedback d-block">{{ form.session_notes.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Provide a summary of what was discussed (if session is completed)</small>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'cases:session_detail' session.id %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

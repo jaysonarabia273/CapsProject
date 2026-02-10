@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Evaluations - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-file-alt"></i> Student Evaluations</h2>
+                    <p class="text-muted">Disciplinary evaluations and assessments</p>
+                </div>
+                <a href="{% url 'cases:create_evaluation' %}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Create Evaluation
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            {% if evaluations %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Offense Type</th>
+                                <th>Hearing Frequency</th>
+                                <th>Follow-up Required</th>
+                                <th>Date Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for evaluation in evaluations %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ evaluation.student.user.get_full_name }}</strong><br>
+                                        <small class="text-muted">{{ evaluation.student.student_number }}</small>
+                                    </td>
+                                    <td>{{ evaluation.get_offense_type_display }}</td>
+                                    <td>
+                                        <span class="badge {% if evaluation.hearing_frequency == '4th' %}badge-danger{% elif evaluation.hearing_frequency == '3rd' %}badge-warning{% else %}badge-info{% endif %}">
+                                            {{ evaluation.get_hearing_frequency_display }} Hearing
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if evaluation.follow_up_required %}
+                                            <span class="badge badge-warning">Yes</span>
+                                        {% else %}
+                                            <span class="badge badge-secondary">No</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ evaluation.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'cases:evaluation_detail' evaluation.id %}" class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if evaluations.has_other_pages %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if evaluations.has_previous %}
+                                <li class="page-item"><a class="page-link" href="?page={{ evaluations.previous_page_number }}">Previous</a></li>
+                            {% endif %}
+                            {% for num in evaluations.paginator.page_range %}
+                                <li class="page-item {% if evaluations.number == num %}active{% endif %}">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endfor %}
+                            {% if evaluations.has_next %}
+                                <li class="page-item"><a class="page-link" href="?page={{ evaluations.next_page_number }}">Next</a></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> No evaluations found.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

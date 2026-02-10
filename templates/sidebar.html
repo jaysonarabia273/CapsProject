@@ -1,0 +1,79 @@
+{% load static %}
+
+<aside class="sidebar">
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+        {% if user.student_profile %}
+            <img src="{% static 'images/default-profile.jpg' %}" alt="Profile" class="sidebar-profile-pic">
+            <div class="sidebar-user-name">{{ user.student_profile.full_name }}</div>
+            <div class="sidebar-user-role">Student</div>
+        {% elif user.counselor_profile %}
+            <img src="{% static 'images/default-profile.jpg' %}" alt="Profile" class="sidebar-profile-pic">
+            <div class="sidebar-user-name">{{ user.counselor_profile.full_name }}</div>
+            <div class="sidebar-user-role">Counselor</div>
+        {% endif %}
+    </div>
+
+    <!-- Navigation Menu -->
+    <ul class="sidebar-nav">
+        {% if user.role_info.role == 'student' %}
+            <li>
+                <a href="{% url 'accounts:student_dashboard' %}?role=student" class="{% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}">
+                    <i class="fas fa-home"></i> Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'cases:request_session' %}?role=student" class="">
+                    <i class="fas fa-plus-circle"></i> Request Session
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'cases:my_sessions' %}?role=student" class="">
+                    <i class="fas fa-list"></i> Check Status
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'accounts:student_dashboard' %}?role=student" class="">
+                    <i class="fas fa-user-circle"></i> My Account
+                </a>
+            </li>
+        {% elif user.role_info.role == 'counselor' %}
+            <li>
+                <a href="{% url 'accounts:counselor_dashboard' %}?role=counselor" class="{% if request.resolver_match.url_name == 'counselor_dashboard' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'cases:manage_sessions' %}?role=counselor" class="">
+                    <i class="fas fa-users"></i> Students
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'cases:evaluation_list' %}?role=counselor" class="">
+                    <i class="fas fa-gavel"></i> Student Evaluation
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'cases:case_list' %}?role=counselor" class="">
+                    <i class="fas fa-briefcase"></i> Student Cases
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'analytics_dashboard' %}?role=counselor" class="">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+            </li>
+            <li>
+                <a href="#" class="">
+                    <i class="fas fa-cogs"></i> Settings
+                </a>
+            </li>
+        {% endif %}
+
+        <li style="border-top: 1px solid rgba(255,255,255,0.1); margin-top: auto; padding-top: 1rem;">
+            <a href="{% url 'accounts:logout' %}" class="">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </li>
+    </ul>
+</aside>

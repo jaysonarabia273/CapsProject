@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Counselor Dashboard - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+{% now "Y-m-d" as today_string %}
+<div class="side-notification" id="sessionRequestNotification" style="display: none;"></div>
+<div class="container-fluid">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h1 class="card-title">
+                        <i class="fas fa-chart-line"></i> Counselor Dashboard
+                    </h1>
+                    <p class="text-muted">Manage student sessions and cases.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Widgets -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="widget">
+                <i class="fas fa-users widget-icon"></i>
+                <div class="widget-title">Total Students</div>
+                <div class="widget-value">{{ total_students }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget">
+                <i class="fas fa-hourglass-half widget-icon"></i>
+                <div class="widget-title">Pending Requests</div>
+                <div class="widget-value">{{ pending_requests }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget">
+                <i class="fas fa-briefcase widget-icon"></i>
+                <div class="widget-title">Active Cases</div>
+                <div class="widget-value">{{ active_cases }}</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="widget">
+                <i class="fas fa-check-double widget-icon"></i>
+                <div class="widget-title">Completed Sessions</div>
+                <div class="widget-value">{{ completed_sessions }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Session Calendar</h5>
+                </div>
+                <div class="card-body">
+                    <div id="calendar-container">
+                        <div class="calendar-wrapper">
+                            <div class="calendar-header">
+                                <button class="btn btn-sm btn-light" id="prev-month"><i class="fas fa-chevron-left"></i></button>
+                                <h6 id="calendar-title" class="mb-0"></h6>
+                                <button class="btn btn-sm btn-light" id="next-month"><i class="fas fa-chevron-right"></i></button>
+                            </div>
+                            <table class="table table-sm calendar-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sun</th>
+                                        <th>Mon</th>
+                                        <th>Tue</th>
+                                        <th>Wed</th>
+                                        <th>Thu</th>
+                                        <th>Fri</th>
+                                        <th>Sat</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="calendar-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-tasks"></i> Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <a href="#" class="btn btn-primary btn-sm mb-2">
+                        <i class="fas fa-list"></i> Manage Sessions
+                    </a>
+                    <a href="#" class="btn btn-primary btn-sm mb-2">
+                        <i class="fas fa-gavel"></i> Student Evaluations
+                    </a>
+                    <a href="#" class="btn btn-primary btn-sm">
+                        <i class="fas fa-file-pdf"></i> Generate Report
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Schedule -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-calendar-day"></i> Today's Schedule</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">No scheduled sessions for today.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-inbox"></i> Pending Session Requests</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Reason</th>
+                                    <th>Date Requested</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in pending_sessions %}
+                                <tr>
+                                    <td>{{ session.student.user.get_full_name|default:session.student.user.username }}</td>
+                                    <td>{{ session.reason }}</td>
+                                    <td>{{ session.created_at|date:"M d, Y" }}</td>
+                                    <td><span class="badge badge-pending">{{ session.status|title }}</span></td>
+                                    <td>
+                                        <a href="{% url 'cases:approve_session' session.id %}" class="btn btn-sm btn-primary">Review</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4"><i class="fas fa-inbox"></i> No pending session requests</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Calendar functionality
+// Parse server's current date from Django template
+const todayString = "{{ today_string|default:'' }}";
+let todayYear;
+let todayMonth;
+let todayDate;
+
+if (todayString && todayString.includes('-')) {
+    const [todayYearStr, todayMonthStr, todayDateStr] = todayString.split('-');
+    todayYear = Number(todayYearStr);
+    todayMonth = Number(todayMonthStr) - 1; // JavaScript months are 0-indexed
+    todayDate = Number(todayDateStr);
+}
+
+if (!Number.isFinite(todayYear) || !Number.isFinite(todayMonth) || !Number.isFinite(todayDate)) {
+    const fallback = new Date();
+    todayYear = fallback.getFullYear();
+    todayMonth = fallback.getMonth();
+    todayDate = fallback.getDate();
+}
+
+// Initialize currentDate to today's actual date
+let currentDate = new Date(todayYear, todayMonth, todayDate);
+
+let sessionDates = [
+    {% for session in approved_calendar_sessions %}
+    new Date({{ session.scheduled_date.year }}, {{ session.scheduled_date.month|add:"-1" }}, {{ session.scheduled_date.day }}),
+    {% endfor %}
+];
+let lastCalendarSignature = sessionDates.map(d => d.toDateString()).sort().join('|');
+
+function buildDateCounts(dates) {
+    const counts = {};
+    dates.forEach(d => {
+        const key = d.toDateString();
+        counts[key] = (counts[key] || 0) + 1;
+    });
+    return counts;
+}
+
+function generateCalendar() {
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+    const dateCounts = buildDateCounts(sessionDates);
+    
+    // Set title
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                       'July', 'August', 'September', 'October', 'November', 'December'];
+    document.getElementById('calendar-title').textContent = `${monthNames[month]} ${year}`;
+    
+    // Get first day of month and number of days
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+    
+    let calendarBody = '';
+    let dayCount = 1;
+    let nextMonthDay = 1;
+    
+    // 6 rows for calendar grid
+    for (let i = 0; i < 6; i++) {
+        calendarBody += '<tr>';
+        for (let j = 0; j < 7; j++) {
+            let cellDate = '';
+            let cellClass = '';
+            let cellContent = '';
+            
+            // Previous month days
+            if (i === 0 && j < firstDay) {
+                cellDate = daysInPrevMonth - firstDay + j + 1;
+                cellClass = 'other-month';
+                cellContent = cellDate;
+            }
+            // Current month days
+            else if (dayCount <= daysInMonth) {
+                cellDate = dayCount;
+                const checkDate = new Date(year, month, dayCount);
+                const isToday = todayYear === year && todayMonth === month && todayDate === dayCount;
+                const sessionCount = dateCounts[checkDate.toDateString()] || 0;
+                const hasSessions = sessionCount > 0;
+                
+                if (isToday) {
+                    cellClass = 'today';
+                    const countBadge = hasSessions ? `<span class="calendar-session-count">${sessionCount}</span>` : '';
+                    cellContent = `<div class="calendar-day-number">${cellDate}</div><span class="badge badge-primary" style="font-size: 0.65rem;">Today</span>${countBadge}`;
+                } else if (hasSessions) {
+                    cellClass = 'has-sessions';
+                    cellContent = `<div class="calendar-day-number">${cellDate}</div><span class="calendar-session-count">${sessionCount}</span>`;
+                } else {
+                    cellContent = `<div class="calendar-day-number">${cellDate}</div>`;
+                }
+                
+                dayCount++;
+            }
+            // Next month days
+            else {
+                cellDate = nextMonthDay;
+                cellClass = 'other-month';
+                cellContent = cellDate;
+                nextMonthDay++;
+            }
+            
+            calendarBody += `<td class="${cellClass}">${cellContent}</td>`;
+        }
+        calendarBody += '</tr>';
+    }
+    
+    document.getElementById('calendar-body').innerHTML = calendarBody;
+}
+
+async function refreshCalendarSessions() {
+    try {
+        const response = await fetch('/cases/api/counselor-calendar/?role=counselor', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!data.dates) return;
+        const newDates = data.dates.map(d => new Date(`${d}T00:00:00`));
+        const newSignature = newDates.map(d => d.toDateString()).sort().join('|');
+        if (newSignature !== lastCalendarSignature) {
+            sessionDates = newDates;
+            lastCalendarSignature = newSignature;
+            generateCalendar();
+        }
+    } catch (e) {
+        // silent
+    }
+}
+
+document.getElementById('prev-month').addEventListener('click', function() {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    generateCalendar();
+});
+
+document.getElementById('next-month').addEventListener('click', function() {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    generateCalendar();
+});
+
+// Initialize calendar on page load
+document.addEventListener('DOMContentLoaded', function() {
+    generateCalendar();
+});
+</script>
+
+<script>
+let lastSessionRequestId = null;
+
+function showSessionRequestNotification(notification) {
+    const container = document.getElementById('sessionRequestNotification');
+    if (!container || !notification) return;
+
+    const sessionLink = notification.related_session_id
+        ? `/cases/sessions/${notification.related_session_id}/`
+        : '/cases/sessions/manage/?role=counselor';
+
+    container.innerHTML = `
+        <div class="side-notification-content">
+            <div class="side-notification-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="side-notification-body">
+                <div class="side-notification-title">New Session Request</div>
+                <div class="side-notification-message">${notification.message}</div>
+                <a href="${sessionLink}" class="side-notification-link">View now →</a>
+            </div>
+            <button class="side-notification-close" type="button" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    `;
+
+    container.style.display = 'block';
+    container.classList.remove('fade-out');
+    container.classList.add('fade-in');
+
+    const closeBtn = container.querySelector('.side-notification-close');
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => {
+            container.classList.remove('fade-in');
+            container.classList.add('fade-out');
+            setTimeout(() => {
+                container.style.display = 'none';
+            }, 400);
+        });
+    }
+}
+
+async function pollSessionRequests() {
+    try {
+        const response = await fetch('/notifications/api/session-requests/?role=counselor', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.notifications && data.notifications.length > 0) {
+            const latest = data.notifications[0];
+            if (lastSessionRequestId !== latest.id) {
+                lastSessionRequestId = latest.id;
+                showSessionRequestNotification(latest);
+            }
+        }
+    } catch (e) {
+        // silent
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    pollSessionRequests();
+    refreshCalendarSessions();
+    setInterval(pollSessionRequests, 8000);
+    setInterval(refreshCalendarSessions, 8000);
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Notifications - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="page-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-bell"></i> Notifications</h2>
+                    <p class="text-muted">Stay updated with all your activities</p>
+                </div>
+                {% if unread_count > 0 %}
+                    <button class="btn btn-primary" onclick="markAllAsRead()">
+                        <i class="fas fa-check-double"></i> Mark All as Read
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            {% if notifications %}
+                <div class="list-group">
+                    {% for notification in notifications %}
+                        <div class="list-group-item {% if not notification.is_read %}list-group-item-primary{% endif %}">
+                            <div class="d-flex w-100 justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <span class="notification-icon me-2">
+                                            {% if notification.notification_type == 'session_request' %}
+                                                <i class="fas fa-calendar-plus text-primary"></i>
+                                            {% elif notification.notification_type == 'session_approved' %}
+                                                <i class="fas fa-check-circle text-success"></i>
+                                            {% elif notification.notification_type == 'session_declined' %}
+                                                <i class="fas fa-times-circle text-danger"></i>
+                                            {% elif notification.notification_type == 'session_updated' %}
+                                                <i class="fas fa-sync text-info"></i>
+                                            {% elif notification.notification_type == 'case_created' %}
+                                                <i class="fas fa-folder-plus text-warning"></i>
+                                            {% elif notification.notification_type == 'case_updated' %}
+                                                <i class="fas fa-folder text-info"></i>
+                                            {% elif notification.notification_type == 'evaluation_created' %}
+                                                <i class="fas fa-file-medical text-danger"></i>
+                                            {% else %}
+                                                <i class="fas fa-info-circle text-secondary"></i>
+                                            {% endif %}
+                                        </span>
+                                        {% if not notification.is_read %}
+                                            <span class="badge bg-primary me-2">New</span>
+                                        {% endif %}
+                                        <small class="text-muted">{{ notification.created_at|date:"M d, Y g:i A" }}</small>
+                                    </div>
+                                    <p class="mb-1">{{ notification.message }}</p>
+                                    {% if notification.related_session_id %}
+                                        <a href="{% url 'cases:session_detail' notification.related_session_id %}" class="btn btn-sm btn-outline-primary mt-2">
+                                            <i class="fas fa-eye"></i> View Session
+                                        </a>
+                                    {% elif notification.related_case_id %}
+                                        <a href="{% url 'cases:case_detail' notification.related_case_id %}" class="btn btn-sm btn-outline-primary mt-2">
+                                            <i class="fas fa-eye"></i> View Case
+                                        </a>
+                                    {% endif %}
+                                </div>
+                                {% if not notification.is_read %}
+                                    <button class="btn btn-sm btn-outline-secondary ms-3" onclick="markAsRead({{ notification.id }}, this)">
+                                        <i class="fas fa-check"></i> Mark as Read
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    You have no notifications at this time.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function markAsRead(notificationId, button) {
+    fetch(`/notifications/${notificationId}/mark-read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const listItem = button.closest('.list-group-item');
+            listItem.classList.remove('list-group-item-primary');
+            button.remove();
+            const badge = listItem.querySelector('.badge');
+            if (badge) badge.remove();
+        }
+    });
+}
+
+function markAllAsRead() {
+    fetch('/notifications/mark-all-read/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Evaluation Details - CVSU Guidance Office{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="page-header">
+                <h2><i class="fas fa-file-alt"></i> Evaluation Details</h2>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5>Disciplinary Evaluation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Student:</strong></p>
+                            <p>{{ evaluation.student.user.get_full_name }}</p>
+                            <p class="text-muted">{{ evaluation.student.student_number }}</p>
+                            <p class="text-muted">{{ evaluation.student.course }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Counselor:</strong></p>
+                            <p>{{ evaluation.counselor.user.get_full_name }}</p>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Offense Type:</strong></p>
+                            <p>{{ evaluation.get_offense_type_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Hearing Frequency:</strong></p>
+                            <span class="badge {% if evaluation.hearing_frequency == '4th' %}badge-danger{% elif evaluation.hearing_frequency == '3rd' %}badge-warning{% else %}badge-info{% endif %}">
+                                {{ evaluation.get_hearing_frequency_display }} Hearing
+                            </span>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="mb-3">
+                        <p><strong>Offense Description:</strong></p>
+                        <p>{{ evaluation.offense_description }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <p><strong>Detailed Assessment:</strong></p>
+                        <div class="alert alert-light">{{ evaluation.detailed_assessment }}</div>
+                    </div>
+                    {% if evaluation.recommendations %}
+                        <div class="mb-3">
+                            <p><strong>Recommendations:</strong></p>
+                            <div class="alert alert-info">{{ evaluation.recommendations }}</div>
+                        </div>
+                    {% endif %}
+                    {% if evaluation.sanctions %}
+                        <div class="mb-3">
+                            <p><strong>Sanctions:</strong></p>
+                            <div class="alert alert-warning">{{ evaluation.sanctions }}</div>
+                        </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <p><strong>Follow-up Required:</strong></p>
+                        {% if evaluation.follow_up_required %}
+                            <span class="badge badge-warning">Yes</span>
+                        {% else %}
+                            <span class="badge badge-success">No</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted"><small>Created: {{ evaluation.created_at|date:"F d, Y g:i A" }}</small></p>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'cases:evaluation_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Evaluations
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
